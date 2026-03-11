@@ -36,7 +36,7 @@ export function AppLayout({ children }) {
         <div style={{ marginBottom: 24 }}>
           <Space direction="vertical" size={2}>
             <Title level={2}>Danh sách công việc</Title>
-            <Text type="secondary">Giải pháp quản lý công việc chuyên nghiệp bằng React.</Text>
+          
           </Space>
         </div>
 
@@ -63,7 +63,7 @@ export function AppLayout({ children }) {
       </Content>
 
       <Footer style={{ textAlign: "center", color: "#999" }}>
-        Todo App ©2024 - Học React Basic cùng Ant Design
+        Todo App ©2026 - React Basic Mix Ant Design
       </Footer>
     </Layout>
   );
