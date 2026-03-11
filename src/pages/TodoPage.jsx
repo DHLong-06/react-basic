@@ -1,8 +1,12 @@
 import { useMemo } from "react";
 import { useLocation } from "react-router-dom";
+import { List, Checkbox, Button, Empty, Spin, Space, Popconfirm, Typography } from "antd";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useTodos } from "../context/TodoContext";
 import { TodoForm } from "../components/TodoForm";
 import { TodoToolbar } from "../components/TodoToolbar";
+
+const { Text } = Typography;
 
 export function TodoPage() {
   const { 
@@ -26,47 +30,69 @@ export function TodoPage() {
     return result;
   }, [todos, pathname, searchKeyword]);
 
-  if (loading) return <p>Đang tải dữ liệu...</p>;
+  if (loading) {
+    return (
+      <div style={{ textAlign: "center", padding: "50px 0" }}>
+        <Spin size="large" tip="Đang tải dữ liệu..." />
+      </div>
+    );
+  }
 
   return (
     <>
       <TodoForm />
       <TodoToolbar />
 
-      {visibleTodos.length === 0 ? (
-        <div style={{ padding: 40, border: "2px dashed #eee", textAlign: "center", color: "#999" }}>
-          Chưa có mục nào ở đây!
-        </div>
-      ) : (
-        <div style={{ display: "grid", gap: 10 }}>
-          {visibleTodos.map((item) => (
-            <div
-              key={item.id}
-              style={{
-                display: "flex", justifyContent: "space-between", alignItems: "center",
-                padding: 12, border: "1px solid #eee", borderRadius: 10,
-                background: item.completed ? "#f9f9f9" : "#fff"
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <input
-                  type="checkbox"
-                  checked={item.completed}
-                  onChange={() => handleToggleStatus(item.id)}
-                />
-                <span style={{ textDecoration: item.completed ? "line-through" : "none", color: item.completed ? "#aaa" : "#333" }}>
-                  {item.title}
-                </span>
-              </div>
-
-              <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => handleEditTodo(item.id)}>Sửa</button>
-                <button onClick={() => handleDeleteTodo(item.id)} style={{ color: "red" }}>Xoá</button>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+      <List
+        locale={{ emptyText: <Empty description="Không có công việc nào!" /> }}
+        bordered
+        dataSource={visibleTodos}
+        renderItem={(item) => (
+          <List.Item
+            actions={[
+              <Button 
+                key="edit"
+                type="text" 
+                icon={<EditOutlined />} 
+                onClick={() => handleEditTodo(item.id)}
+              >
+                Sửa
+              </Button>,
+              <Popconfirm
+                key="delete"
+                title="Xóa công việc"
+                description="Bạn có chắc chắn muốn xóa không?"
+                onConfirm={() => handleDeleteTodo(item.id)}
+                okText="Xóa ngay"
+                cancelText="Hủy"
+                okButtonProps={{ danger: true }}
+              >
+                <Button 
+                  type="text" 
+                  danger 
+                  icon={<DeleteOutlined />}
+                >
+                  Xóa
+                </Button>
+              </Popconfirm>
+            ]}
+          >
+            <Space>
+              <Checkbox 
+                checked={item.completed} 
+                onChange={() => handleToggleStatus(item.id)} 
+              />
+              <Text 
+                delete={item.completed} 
+                type={item.completed ? "secondary" : "default"}
+                style={{ fontSize: "16px" }}
+              >
+                {item.title}
+              </Text>
+            </Space>
+          </List.Item>
+        )}
+      />
     </>
   );
 }

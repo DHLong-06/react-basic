@@ -1,23 +1,38 @@
+import { Input, Button, Alert, Space } from "antd";
+import { PlusOutlined } from "@ant-design/icons";
 import { useTodos } from "../context/TodoContext";
 
 export function TodoForm() {
   const { textInput, setTextInput, handleAddTodo, errorMessage } = useTodos();
 
   return (
-    <div style={{ marginBottom: 16 }}>
-      <div style={{ display: "flex", gap: 8 }}>
-        <input
+    <div style={{ marginBottom: 24 }}>
+      <Space.Compact style={{ width: "100%" }}>
+        <Input
+          size="large"
           value={textInput}
           onChange={(e) => setTextInput(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleAddTodo()}
-          placeholder="Bạn cần làm gì?"
-          style={{ flex: 1, padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+          placeholder="Nhập nội dung công việc mới..."
+          prefix={<PlusOutlined style={{ color: "rgba(0,0,0,.25)" }} />}
         />
-        <button onClick={handleAddTodo}>Thêm</button>
-      </div>
+        <Button 
+          type="primary" 
+          size="large" 
+          onClick={handleAddTodo}
+        >
+          Thêm việc
+        </Button>
+      </Space.Compact>
 
       {errorMessage && (
-        <p style={{ color: "red", marginTop: 8 }}>{errorMessage}</p>
+        <Alert 
+          message={errorMessage} 
+          type="error" 
+          showIcon 
+          closable 
+          style={{ marginTop: 12 }} 
+        />
       )}
     </div>
   );

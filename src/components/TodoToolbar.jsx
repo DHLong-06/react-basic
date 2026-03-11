@@ -1,17 +1,26 @@
+import { Input, Button, Space } from "antd";
+import { SearchOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useTodos } from "../context/TodoContext";
 
 export function TodoToolbar() {
   const { searchKeyword, setSearchKeyword, handleClearDone } = useTodos();
 
   return (
-    <div style={{ display: "flex", gap: 8, marginBottom: 16 }}>
-      <input
+    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 24, flexWrap: "wrap", gap: 12 }}>
+      <Input
+        placeholder="Tìm kiếm nhanh công việc..."
+        prefix={<SearchOutlined />}
         value={searchKeyword}
         onChange={(e) => setSearchKeyword(e.target.value)}
-        placeholder="Tìm kiếm nhanh..."
-        style={{ flex: 1, padding: 10, borderRadius: 8, border: "1px solid #ccc" }}
+        style={{ flex: 1, minWidth: "250px" }}
       />
-      <button onClick={handleClearDone}>Xoá hết đã xong</button>
+      <Button 
+        danger 
+        icon={<DeleteOutlined />} 
+        onClick={handleClearDone}
+      >
+        Dọn dẹp các việc đã xong
+      </Button>
     </div>
   );
 }
