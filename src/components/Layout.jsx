@@ -14,7 +14,7 @@ export function Layout({ children }) {
 
   return (
     <div style={{ maxWidth: 760, margin: "40px auto", padding: 20, fontFamily: "Arial" }}>
-      <h1>Todo App - React Cơ Bản</h1>
+      <h1>Todo App - React Basic</h1>
       <p style={{ color: "#555" }}>Giao diện react-basic</p>
 
       <nav style={{ display: "flex", gap: 8, marginBottom: 16 }}>
