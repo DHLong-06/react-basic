@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../api/todoApi";
 
 export function useTodoManager() {
-  // --- 1. State (Các kho lưu trữ) ---
+  // --- 1. State ---
   const [todos, setTodos] = useState([]);
   const [textInput, setTextInput] = useState("");
   const [searchKeyword, setSearchKeyword] = useState("");
@@ -11,9 +11,9 @@ export function useTodoManager() {
   const [errorMessage, setErrorMessage] = useState("");
   const [isInitialized, setIsInitialized] = useState(false);
 
-  // --- 2. Side Effects (Xử lý ngoài lề: Tải & Lưu) ---
+  // --- 2. Side Effects ---
 
-  // Tải dữ liệu từ LocalStorage khi khởi chạy
+  // Tải dữ liệu từ Postgres
   useEffect(() => {
     let isMounted = true;
     async function initData() {
@@ -34,7 +34,7 @@ export function useTodoManager() {
     return () => (isMounted = false);
   }, []);
 
-  // Tự động lưu mỗi khi danh sách Todos thay đổi
+  // Tự động lưu (Cạm bẫy: Cần cẩn thận khi dùng với Postgres thật)
   useEffect(() => {
     if (!isInitialized) return;
     async function autoSave() {
@@ -50,7 +50,7 @@ export function useTodoManager() {
     autoSave();
   }, [todos, isInitialized]);
 
-  // --- 3. Actions (Các hành động của người dùng) ---
+  // --- 3. Actions ---
 
   const handleAddTodo = useCallback(() => {
     const cleanText = textInput.trim();
@@ -76,8 +76,16 @@ export function useTodoManager() {
     setErrorMessage("");
   }, [textInput, todos]);
 
-  const handleDeleteTodo = useCallback((id) => {
-    setTodos((prev) => prev.filter((item) => item.id !== id));
+  // SỬA TẠI ĐÂY: Để chuẩn bị cho Xóa Thật
+  const handleDeleteTodo = useCallback(async (id) => {
+    try {
+      // Sau này bạn thêm api.deleteTodo(id) ở đây
+  await api.deleteTodo(id);   
+   setTodos((prev)=> prev.filter((item)=> item.id !== id));
+   console.log("Đã xóa vĩnh viễn cả trên web và trong docker");
+    } catch(error){
+      setErrorMessage("Lỗi: Không thể xóa trong db");
+    }
   }, []);
 
   const handleToggleStatus = useCallback((id) => {
@@ -102,7 +110,7 @@ export function useTodoManager() {
     setTodos((prev) => prev.filter((t) => !t.completed));
   }, []);
 
-  // --- 4. Stats (Số liệu thống kê) ---
+  // --- 4. Stats ---
   const statistics = useMemo(() => {
     const total = todos.length;
     const done = todos.filter((t) => t.completed).length;
@@ -113,6 +121,7 @@ export function useTodoManager() {
     };
   }, [todos]);
 
+  // LỆNH RETURN PHẢI NẰM Ở ĐÂY (TRONG DẤU NGOẶC CỦA HÀM)
   return {
     todos,
     textInput,
@@ -130,4 +139,4 @@ export function useTodoManager() {
     handleClearDone,
     statistics,
   };
-}
+} 
